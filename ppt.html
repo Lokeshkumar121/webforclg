@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning: Supervised Learning</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .slide {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide h2 {
+            color: #1a2980;
+            margin-bottom: 25px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .slide h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            border-radius: 2px;
+        }
+        
+        .slide h3 {
+            color: #26d0ce;
+            margin: 25px 0 15px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slide h3 i {
+            font-size: 1.2rem;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 25px 0;
+        }
+        
+        .content-box {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #26d0ce;
+            transition: transform 0.3s ease;
+        }
+        
+        .content-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .diagram {
+            background-color: #f0f7ff;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 25px 0;
+            text-align: center;
+            border: 2px dashed #26d0ce;
+        }
+        
+        .diagram-box {
+            display: inline-block;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            min-width: 120px;
+            position: relative;
+        }
+        
+        .diagram-arrow {
+            display: inline-block;
+            color: #1a2980;
+            font-size: 2rem;
+            margin: 0 10px;
+            vertical-align: middle;
+        }
+        
+        .example-box {
+            background-color: #fff8e1;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #ffb300;
+        }
+        
+        .example-title {
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .topic-card {
+            background: linear-gradient(135deg, #ffffff, #f0f7ff);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #26d0ce;
+        }
+        
+        .topic-card h3 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .topic-card i {
+            font-size: 1.5rem;
+            color: #26d0ce;
+        }
+        
+        .topic-card p {
+            color: #555;
+            font-size: 1rem;
+            flex-grow: 1;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+        
+        .highlight {
+            background: linear-gradient(transparent 60%, rgba(38, 208, 206, 0.2) 40%);
+            padding: 0 5px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background-color: #26d0ce;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .steps {
+            counter-reset: step;
+            margin: 25px 0;
+        }
+        
+        .step {
+            margin-bottom: 20px;
+            padding-left: 40px;
+            position: relative;
+        }
+        
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            background-color: #1a2980;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .comparison {
+            display: flex;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .comparison-column {
+            flex: 1;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .comparison-column h4 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #26d0ce;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison {
+                flex-direction: column;
+            }
+            
+            .index-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Machine Learning: Supervised Learning</h1>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="showSlide('index')">
+                    <i class="fas fa-home"></i> Index
+                </button>
+                <button class="nav-btn" onclick="showSlide('prev')">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="nav-btn" onclick="showSlide('next')">
+                    <i class="fas fa-arrow-right"></i> Next
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Index Slide -->
+        <div id="index" class="slide active">
+            <h2>Supervised Learning Presentation</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 30px; color: #555;">
+                Explore the fundamentals of Supervised Learning in Machine Learning through this interactive presentation.
+            </p>
+            
+            <div class="index-grid">
+                <div class="topic-card" onclick="showSlide('what-is-supervised')">
+                    <h3><i class="fas fa-question-circle"></i> What is Supervised Learning?</h3>
+                    <p>Understanding the basic concept and definition of supervised learning</p>
+                </div>
+                
+                <div class="topic-card" onclick="showSlide('labeled-data')">
+                    <h3><i class="fas fa-tags"></i> Labeled Data</h3>
+                    <p>Exploring the importance of labeled data in supervised learning</p>
+                </div>
+                
+                <div class="topic-card" onclick="showSlide('input-output')">
+                    <h3><i class="fas fa-exchange-alt"></i> Input and Output</h3>
+                    <p>Understanding how input features and output labels work together</p>
+                </div>
+                
+                <div class="topic-card" onclick="showSlide('how-it-works')">
+                    <h3><i class="fas fa-cogs"></i> How It Works</h3>
+                    <p>The step-by-step process of supervised learning</p>
+                </div>
+                
+                <div class="topic-card" onclick="showSlide('examples')">
+                    <h3><i class="fas fa-lightbulb"></i> Examples</h3>
+                    <p>Real-world examples of supervised learning applications</p>
+                </div>
+                
+                <div class="topic-card" onclick="showSlide('algorithms')">
+                    <h3><i class="fas fa-code-branch"></i> Common Algorithms</h3>
+                    <p>Popular algorithms used in supervised learning</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- What is Supervised Learning Slide -->
+        <div id="what-is-supervised" class="slide">
+            <h2>What is Supervised Learning?</h2>
+            
+            <div class="content-grid">
+                <div class="content-box">
+                    <h3><i class="fas fa-book"></i> Definition</h3>
+                    <p>Supervised learning is a type of machine learning where models learn from <span class="highlight">labeled data</span>. The algorithm learns to map input data to the correct output based on example input-output pairs.</p>
+                    <p style="margin-top: 15px;">It's called "supervised" because the algorithm learns from a training dataset that acts like a teacher supervising the learning process.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-bullseye"></i> Goal</h3>
+                    <p>The primary goal is to learn a function that can <span class="highlight">predict the output</span> for new, unseen input data. After training, the model should be able to make accurate predictions when given new data.</p>
+                    <p style="margin-top: 15px;">This is achieved by minimizing the difference between the predicted outputs and the actual outputs during training.</p>
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <h3 style="color: #1a2980; margin-bottom: 20px;">Supervised Learning Process</h3>
+                <div class="diagram-box">Labeled Data</div>
+                <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="diagram-box">Training</div>
+                <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="diagram-box">Model</div>
+                <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="diagram-box">Predictions</div>
+            </div>
+            
+            <div class="example-box">
+                <div class="example-title"><i class="fas fa-star"></i> Simple Example</div>
+                <p>Think of supervised learning like teaching a child to recognize animals. You show the child pictures of animals (input) and tell them the name of each animal (output). Over time, the child learns to recognize animals on their own.</p>
+            </div>
+        </div>
+        
+        <!-- Labeled Data Slide -->
+        <div id="labeled-data" class="slide">
+            <h2>Labeled Data</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">Labeled data is the foundation of supervised learning. It consists of input data paired with the correct output labels.</p>
+            
+            <div class="content-grid">
+                <div class="content-box">
+                    <h3><i class="fas fa-database"></i> What is Labeled Data?</h3>
+                    <p>Labeled data is a dataset where each example is associated with a <span class="highlight">target label</span>. This label is the "correct answer" that the model will learn to predict.</p>
+                    <p style="margin-top: 15px;">For example, in a spam detection system, each email would be labeled as either "spam" or "not spam".</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-check-circle"></i> Why is it Important?</h3>
+                    <p>Without labeled data, supervised learning algorithms cannot learn. The labels provide the <span class="highlight">ground truth</span> that the algorithm uses to adjust its parameters and improve its predictions.</p>
+                    <p style="margin-top: 15px;">The quality and quantity of labeled data directly affect the performance of the model.</p>
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <h3 style="color: #1a2980; margin-bottom: 20px;">Structure of Labeled Data</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Input Features</div>
+                        <div>Email text, sender, subject</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-plus"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Label</div>
+                        <div>"Spam" or "Not Spam"</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-equals"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Labeled Example</div>
+                        <div>Complete training data point</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="example-box">
+                <div class="example-title"><i class="fas fa-star"></i> Real-World Example</div>
+                <p>Image recognition datasets like ImageNet contain millions of images, each labeled with the object it contains (e.g., "cat", "dog", "car"). This labeled data allows models to learn to recognize these objects in new images.</p>
+            </div>
+        </div>
+        
+        <!-- Input and Output Slide -->
+        <div id="input-output" class="slide">
+            <h2>Input and Output</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">In supervised learning, data consists of input features and output labels. Understanding this relationship is key to building effective models.</p>
+            
+            <div class="comparison">
+                <div class="comparison-column">
+                    <h4>Input (Features)</h4>
+                    <p>Input features are the <span class="highlight">measurable properties</span> or characteristics of the data that the model uses to make predictions.</p>
+                    <p style="margin-top: 15px;">Examples:</p>
+                    <div style="text-align: left; margin-top: 15px;">
+                        <span class="tag">Size</span>
+                        <span class="tag">Color</span>
+                        <span class="tag">Weight</span>
+                        <span class="tag">Text</span>
+                        <span class="tag">Pixels</span>
+                    </div>
+                </div>
+                
+                <div class="comparison-column">
+                    <h4>Output (Labels)</h4>
+                    <p>Output labels are the <span class="highlight">target values</span> that we want the model to predict. They represent the "answer" for each input example.</p>
+                    <p style="margin-top: 15px;">Examples:</p>
+                    <div style="text-align: left; margin-top: 15px;">
+                        <span class="tag">Category</span>
+                        <span class="tag">Price</span>
+                        <span class="tag">Probability</span>
+                        <span class="tag">Class</span>
+                        <span class="tag">Value</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <h3 style="color: #1a2980; margin-bottom: 20px;">Input-Output Relationship</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Input (X)</div>
+                        <div>[Feature 1, Feature 2, ..., Feature n]</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-long-arrow-alt-right"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Model</div>
+                        <div>f(X) = Y</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-long-arrow-alt-right"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Output (Y)</div>
+                        <div>Predicted Label</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="example-box">
+                <div class="example-title"><i class="fas fa-star"></i> House Price Prediction</div>
+                <p><strong>Input Features:</strong> Size (sq ft), Number of bedrooms, Location, Age of house</p>
+                <p><strong>Output Label:</strong> Price of the house ($)</p>
+                <p>The model learns the relationship between these features and the price to predict the value of new houses.</p>
+            </div>
+        </div>
+        
+        <!-- How It Works Slide -->
+        <div id="how-it-works" class="slide">
+            <h2>How Supervised Learning Works</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">Supervised learning follows a systematic process to train models that can make accurate predictions.</p>
+            
+            <div class="steps">
+                <div class="step">
+                    <h3><i class="fas fa-file-import"></i> Data Collection</h3>
+                    <p>Gather a large dataset of labeled examples relevant to your problem. The quality and quantity of data will significantly impact your model's performance.</p>
+                </div>
+                
+                <div class="step">
+                    <h3><i class="fas fa-random"></i> Data Splitting</h3>
+                    <p>Divide your dataset into training, validation, and test sets. The training set is used to teach the model, the validation set to tune parameters, and the test set to evaluate performance.</p>
+                </div>
+                
+                <div class="step">
+                    <h3><i class="fas fa-brain"></i> Model Training</h3>
+                    <p>Feed the training data to the algorithm. The model adjusts its internal parameters to minimize the difference between its predictions and the actual labels.</p>
+                </div>
+                
+                <div class="step">
+                    <h3><i class="fas fa-chart-line"></i> Model Evaluation</h3>
+                    <p>Test the trained model on the validation set to assess its performance. Use metrics like accuracy, precision, recall, or mean squared error depending on your problem.</p>
+                </div>
+                
+                <div class="step">
+                    <h3><i class="fas fa-sync-alt"></i> Model Tuning</h3>
+                    <p>Adjust hyperparameters or try different algorithms to improve performance. This might involve changing the model complexity, learning rate, or other settings.</p>
+                </div>
+                
+                <div class="step">
+                    <h3><i class="fas fa-rocket"></i> Deployment</h3>
+                    <p>Once satisfied with the model's performance, deploy it to make predictions on new, unseen data in a real-world application.</p>
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <h3 style="color: #1a2980; margin-bottom: 20px;">Supervised Learning Workflow</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Labeled Data</div>
+                        <div>Training Examples</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Training</div>
+                        <div>Learning Process</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Evaluation</div>
+                        <div>Performance Check</div>
+                    </div>
+                    <div class="diagram-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="diagram-box">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Prediction</div>
+                        <div>New Data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Examples Slide -->
+        <div id="examples" class="slide">
+            <h2>Examples of Supervised Learning</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">Supervised learning is used in many real-world applications. Here are some common examples:</p>
+            
+            <div class="content-grid">
+                <div class="content-box">
+                    <h3><i class="fas fa-envelope"></i> Email Spam Detection</h3>
+                    <p>Classifies emails as "spam" or "not spam" based on features like sender, subject, and content.</p>
+                    <p style="margin-top: 15px;"><strong>Input:</strong> Email text, sender information</p>
+                    <p><strong>Output:</strong> "Spam" or "Not Spam"</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-home"></i> House Price Prediction</h3>
+                    <p>Predicts the selling price of houses based on features like size, location, and number of rooms.</p>
+                    <p style="margin-top: 15px;"><strong>Input:</strong> Size, bedrooms, location</p>
+                    <p><strong>Output:</strong> Price in dollars</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-credit-card"></i> Credit Card Fraud Detection</h3>
+                    <p>Identifies fraudulent transactions by analyzing patterns in transaction data.</p>
+                    <p style="margin-top: 15px;"><strong>Input:</strong> Transaction amount, location, time</p>
+                    <p><strong>Output:</strong> "Fraudulent" or "Legitimate"</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-image"></i> Image Classification</h3>
+                    <p>Identifies objects or people in images, such as recognizing faces or classifying animals.</p>
+                    <p style="margin-top: 15px;"><strong>Input:</strong> Pixel values of an image</p>
+                    <p><strong>Output:</strong> Object category (e.g., "cat", "dog")</p>
+                </div>
+            </div>
+            
+            <div class="example-box">
+                <div class="example-title"><i class="fas fa-star"></i> Medical Diagnosis Example</div>
+                <p>Supervised learning can help diagnose diseases by analyzing patient data. For example, a model can predict whether a patient has diabetes based on features like blood glucose level, BMI, age, and insulin level.</p>
+                <p style="margin-top: 15px;"><strong>Input:</strong> Medical measurements, patient history</p>
+                <p><strong>Output:</strong> "Diabetic" or "Non-diabetic"</p>
+            </div>
+        </div>
+        
+        <!-- Common Algorithms Slide -->
+        <div id="algorithms" class="slide">
+            <h2>Common Algorithms in Supervised Learning</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">Several algorithms are commonly used in supervised learning, each with its strengths and applications.</p>
+            
+            <div class="content-grid">
+                <div class="content-box">
+                    <h3><i class="fas fa-chart-line"></i> Linear Regression</h3>
+                    <p>Models the relationship between input features and a continuous output variable by fitting a linear equation to observed data.</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Predicting numerical values like prices, temperatures, or sales.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-project-diagram"></i> Logistic Regression</h3>
+                    <p>Estimates the probability that an input belongs to a particular category. Despite its name, it's used for classification, not regression.</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Binary classification problems like spam detection or disease diagnosis.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-sitemap"></i> Decision Trees</h3>
+                    <p>Creates a model that predicts the value of a target variable by learning simple decision rules inferred from the data features.</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Both classification and regression; easy to visualize and interpret.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-layer-group"></i> Random Forest</h3>
+                    <p>An ensemble method that constructs multiple decision trees and outputs the mode of the classes (classification) or mean prediction (regression).</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Complex problems with high-dimensional data; reduces overfitting.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-circle-notch"></i> Support Vector Machines (SVM)</h3>
+                    <p>Finds a hyperplane in an N-dimensional space that best separates data points of different classes.</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Classification problems, especially with high-dimensional data.</p>
+                </div>
+                
+                <div class="content-box">
+                    <h3><i class="fas fa-network-wired"></i> Neural Networks</h3>
+                    <p>Inspired by the human brain, these models consist of interconnected nodes that process information through a network of layers.</p>
+                    <p style="margin-top: 15px;"><strong>Best for:</strong> Complex pattern recognition tasks like image and speech recognition.</p>
+                </div>
+            </div>
+            
+            <div class="example-box">
+                <div class="example-title"><i class="fas fa-star"></i> Choosing the Right Algorithm</div>
+                <p>The choice of algorithm depends on your specific problem, the size and nature of your data, and the computational resources available. It's often beneficial to try multiple algorithms and compare their performance.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Machine Learning: Supervised Learning Presentation - Created with HTML, CSS, and JavaScript</p>
+    </div>
+    
+    <script>
+        // Get all slides
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        
+        // Show a specific slide
+        function showSlide(slideId) {
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            if (slideId === 'index') {
+                // Show index slide
+                document.getElementById('index').classList.add('active');
+                currentSlide = 0;
+            } else if (slideId === 'next') {
+                // Show next slide
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            } else if (slideId === 'prev') {
+                // Show previous slide
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                slides[currentSlide].classList.add('active');
+            } else {
+                // Show specific slide
+                const slide = document.getElementById(slideId);
+                if (slide) {
+                    slide.classList.add('active');
+                    // Update currentSlide index
+                    for (let i = 0; i < slides.length; i++) {
+                        if (slides[i].id === slideId) {
+                            currentSlide = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                showSlide('next');
+            } else if (e.key === 'ArrowLeft') {
+                showSlide('prev');
+            } else if (e.key === 'Home') {
+                showSlide('index');
+            }
+        });
+    </script>
+</body>
+</html>
